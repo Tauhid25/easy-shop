@@ -2,98 +2,151 @@
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import { usePathname } from "next/navigation";
+import React, { useState } from "react";
+import DarkMoodToggler from "../components/DarkMoodToggler";
 
 export default function Navbar() {
   const { data: session, status } = useSession();
-  const navMenu = () => {
-    return (
-      <ul className="menu menu-horizontal px-1">
-        <li>
-          <Link href={"/"}>Home</Link>
-        </li>
-        <li>
-          <Link href={"/about"}>About</Link>
-        </li>
-        <li>
-          <Link href={"/products"}>Products</Link>
-        </li>
-        <li>
-          <Link href={"/contact"}>Contact</Link>
-        </li>
-      </ul>
-    );
-  };
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Close menu on link click (mobile only)
+  const handleNavClick = () => setIsOpen(false);
+
+  // Active link classes
+  const navLinkClasses = (href) =>
+    pathname === href
+      ? "text-pink-600 font-semibold border-b-2 border-pink-600 dark:text-white dark:border-white"
+      : "text-black dark:text-white hover:text-pink-600";
+
+  const navMenu = () => (
+    <ul className="menu menu-vertical md:menu-horizontal px-1 md:px-2 font-medium">
+      <li>
+        <Link href="/" className={navLinkClasses("/")} onClick={handleNavClick}>
+          Home
+        </Link>
+      </li>
+      <li>
+        <Link
+          href="/about"
+          className={navLinkClasses("/about")}
+          onClick={handleNavClick}
+        >
+          About
+        </Link>
+      </li>
+      <li>
+        <Link
+          href="/products"
+          className={navLinkClasses("/products")}
+          onClick={handleNavClick}
+        >
+          Products
+        </Link>
+      </li>
+      <li>
+        <Link
+          href="/contact"
+          className={navLinkClasses("/contact")}
+          onClick={handleNavClick}
+        >
+          Contact
+        </Link>
+      </li>
+    </ul>
+  );
+
   return (
-    <div className="navbar bg-base-100 shadow-sm">
+    <div className="navbar bg-pink-200 shadow-sm px-4 md:px-8 lg:px-16 dark:bg-gray-800 dark:text-white">
+      {/* Left side */}
       <div className="navbar-start">
+        {/* Mobile Dropdown */}
         <div className="dropdown">
-          <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
+          <button
+            className="btn btn-ghost p-2 md:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
+              className="h-6 w-6"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              {" "}
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="2"
-                d="M4 6h16M4 12h8m-8 6h16"
-              />{" "}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             </svg>
-          </div>
-          <ul
-            tabIndex={0}
-            className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
-          >
-            {navMenu()}
-          </ul>
+          </button>
+          {isOpen && (
+            <div className="absolute left-0 mt-2 w-52 bg-base-100 rounded-lg shadow-lg z-50 p-2">
+              {navMenu()}
+            </div>
+          )}
         </div>
-        <Link href={"/"} className="text-xl">
+
+        {/* Logo */}
+        <Link href="/" className="text-xl">
           <div className="flex items-center space-x-2">
-            <Image src="/assets/logo.png" alt="Logo" width={50} height={50} />
-            <h1 className="text-2xl font-bold">Easy Shop</h1>
+            <Image className="hidden md:block" src="/assets/logo.png" alt="Logo" width={40} height={36} />
+            <h1 className="text-xl md:text-2xl lg:text-3xl font-bold">
+              Easy Shop
+            </h1>
           </div>
         </Link>
       </div>
-      <div className="navbar-center hidden lg:flex">
-        <ul className="menu menu-horizontal px-1">{navMenu()}</ul>
-      </div>
-      <div className="navbar-end">
-        <ul className="menu menu-horizontal px-1">
-          {status == "authenticated" ? (
-            <>
-              <li>
+
+      {/* Center (desktop) */}
+      <div className="navbar-center hidden md:flex">{navMenu()}</div>
+
+      {/* Right side */}
+      <div className="navbar-end flex items-center gap-4">
+        {status === "authenticated" ? (
+          <div className="dropdown dropdown-end">
+            <div
+              role="button"
+              className="btn btn-ghost btn-circle avatar"
+              tabIndex={0}
+            >
+              <div className="w-10 rounded-full">
                 <Image
                   src={session?.user?.image || "/avatar.png"}
-                  width={50}
-                  height={50}
-                  alt="user-logo"
+                  width={40}
+                  height={40}
+                  alt="user-avatar"
                 />
-              </li>
-              <div>
-                {session?.user && (
-                  <Link href="/dashboard/add-product" className="btn btn-sm">
-                    Dashboard
-                  </Link>
-                )}
               </div>
-              <li onClick={() => signOut()}>Log Out</li>
-            </>
-          ) : (
-            <>
-              <li>
-                <Link href={"/register"}>Register</Link>
+            </div>
+            <ul
+              tabIndex={0}
+              className="mt-3 z-10 p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52 text-center font-medium"
+            >
+              <li className="text-center">
+                {session?.user?.name || "User"}
               </li>
-              <li>
-                <Link href={"/login"}>Login</Link>
+              <li className="text-center mx-auto">
+                <Link className="text-sm font-medium"  href="/dashboard">Dashboard</Link>
               </li>
-            </>
-          )}
-        </ul>
+              <li
+                onClick={() => signOut()}
+                className="cursor-pointer "
+              >
+                Logout
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <Link href="/login" className="btn btn-sm">
+            Login
+          </Link>
+        )}
+
+        {/* 🌙☀️ Theme Toggler */}
+        <DarkMoodToggler />
       </div>
     </div>
   );

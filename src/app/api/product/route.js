@@ -13,7 +13,7 @@ export async function POST(req) {
     };
 
     const client = await clientPromise;
-    const db = client.db("easyshop");
+    const db = client.db("easyShopDB");
     const products = db.collection("products");
     await products.insertOne(newProduct);
 

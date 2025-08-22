@@ -2,21 +2,34 @@
 import bcrypt from "bcrypt";
 import dbConnect, { collectionNamesObj } from "@/lib/dbConnect";
 
-export const registerUser = async (payload) => {
-  const userCollection = dbConnect(collectionNamesObj.userCollection);
+export const registerUser = async ({ name, email, password }) => {
+  try {
+    const db = await dbConnect();
+    const userCollection = db.collection(collectionNamesObj.userCollection);
 
-  // Validation
-  const { email, password } = payload;
-  if (!email || !password) return null;
+    if (!email || !password) {
+      throw new Error("Email and password are required");
+    }
 
-  const user = await userCollection.findOne({ email: payload.email });
+    const existingUser = await userCollection.findOne({ email });
+    if (existingUser) {
+      return { success: false, message: "User already exists" };
+    }
 
-  if (!user) {
     const hashedPassword = await bcrypt.hash(password, 10);
-    payload.password = hashedPassword;
-    const result = await userCollection.insertOne(payload);
-    result.insertedId = result.insertedId.toString();
-    return result;
+    const result = await userCollection.insertOne({
+      name,
+      email,
+      password: hashedPassword,
+      createdAt: new Date(),
+    });
+
+    return {
+      success: true,
+      message: "User registered successfully",
+      userId: result.insertedId.toString(),
+    };
+  } catch (error) {
+    return { success: false, message: error.message };
   }
-  return null;
 };

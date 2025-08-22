@@ -1,44 +1,65 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { FaFacebookF, FaLinkedinIn, FaGoogle } from "react-icons/fa";
 import { registerUser } from "@/app/actions/auth/registerUser";
 import SocialLogin from "@/app/login/components/SocialLogin";
+
 export default function RegisterForm() {
+  const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setFeedback("");
+
     const form = e.target;
-    const name = form.name.value;
-    const email = form.email.value;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
     const password = form.password.value;
-    await registerUser({ name, email, password });
+
+    const res = await registerUser({ name, email, password });
+
+    if (res.success) {
+      setFeedback("✅ Registration successful. Please login!");
+      form.reset();
+    } else {
+      setFeedback(`❌ ${res.message}`);
+    }
+
+    setLoading(false);
   };
+
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-8">
       <label className="form-control w-full">
-        <div className="label w-full">
-          <span className="label-text  font-bold">Name</span>
+        <div className="label">
+          <span className="label-text font-bold">Name</span>
         </div>
         <input
           type="text"
+          name="name"
           placeholder="Type here"
           className="input input-bordered w-full"
-          name="name"
+          required
         />
       </label>
+
       <label className="form-control w-full">
-        <div className="label w-full">
-          <span className="label-text  font-bold">Email</span>
+        <div className="label">
+          <span className="label-text font-bold">Email</span>
         </div>
         <input
-          type="text"
+          type="email"
           name="email"
           placeholder="Type here"
           className="input input-bordered w-full"
+          required
         />
       </label>
+
       <label className="form-control w-full">
-        <div className="label w-full">
+        <div className="label">
           <span className="label-text font-bold">Password</span>
         </div>
         <input
@@ -46,16 +67,26 @@ export default function RegisterForm() {
           name="password"
           placeholder="Type here"
           className="input input-bordered w-full"
+          required
         />
       </label>
-      <button className="w-full h-12 bg-orange-500 text-white font-bold">
-        Sign Up
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full h-12 bg-pink-500 text-white font-bold cursor-pointer rounded-lg mt-4"
+      >
+        {loading ? "Registering..." : "Register"}
       </button>
-      <p className="text-center">Or Sign In with</p>
+
+      {feedback && <p className="text-center mt-2">{feedback}</p>}
+
+      <p className="text-center">Or Login with</p>
       <SocialLogin />
+
       <p className="text-center">
-        Don't Have an account?{" "}
-        <Link href="/login" className="text-orange-500 font-bold">
+        Already have an account?{" "}
+        <Link href="/login" className="text-pink-500 font-bold">
           Login
         </Link>
       </p>

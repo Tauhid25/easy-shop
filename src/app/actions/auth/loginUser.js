@@ -1,18 +1,20 @@
 "use server";
 
-import bcrypt from "bcrypt"
+import bcrypt from "bcrypt";
 import dbConnect, { collectionNamesObj } from "@/lib/dbConnect";
 
 export const loginUser = async (payload) => {
+  const { email, password } = payload;
 
-    const { email, password } = payload;
+  // Connect to DB (await if async)
+  const userCollection = await dbConnect(collectionNamesObj.userCollection);
 
-    const userCollection = dbConnect(collectionNamesObj.userCollection);
-    const user = await userCollection.findOne({ email })
+  const user = await userCollection.findOne({ email });
+  if (!user) return null;
 
-    if (!user) return null
-    const isPasswordOK = bcrypt.compare(user.password, password)
-    if (!isPasswordOK) return null
+  // Compare plain password with stored hash
+  const isPasswordOK = await bcrypt.compare(password, user.password);
+  if (!isPasswordOK) return null;
 
-    return user;
-}
+  return user;
+};

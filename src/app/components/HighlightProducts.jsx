@@ -8,16 +8,17 @@ export default async function HighlightProducts() {
   const productCollection = dbConnect(collectionNamesObj.productCollection);
   const products = await productCollection.find({}).toArray();
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-center">New Collections</h1>
+    <div className="bg-gray-100 px-4 md:px-8 lg:px-16 py-16">
+      <h1 className="text-2xl md:text-3xl font-bold text-center">New Collections</h1>
+      <p className=" text-center py-4">Explore our latest collection, where comfort meets fashion in every outfit.</p>
       <div className="grid grid-cols-12 gap-4 container mx-auto">
         {products.map((item) => {
           return (
             <div
-              className="col-span-12 md:col-span-6 lg:col-span-4 p-4 h-full border"
+              className="bg-white col-span-12 md:col-span-6 lg:col-span-3 p-4 h-full rounded-lg"
               key={item._id}
             >
-              <figure className="w-full h-3/4 flex justify-center items-center">
+              <figure className="w-full h-24 md:h-48 lg:h-80 flex justify-center items-center">
                 <Image
                   className="w-full h-full object-fit"
                   src={item.img}
@@ -28,14 +29,14 @@ export default async function HighlightProducts() {
               </figure>
               <div className="flex justify-between items-center mt-4">
                 <div>
-                  <h2 className="font-bold text-xl">{item?.title}</h2>
+                  <h2 className="font-bold text-xl pb-2">{item?.name}</h2>
                   <p className="font-bold text-xl text-orange-500">
                     Price : ${item.price}
                   </p>
                 </div>
                 <div>
                   <Link
-                    href={`/services/${item._id}`}
+                    href={`/products/${item._id}`}
                     className="text-orange-500"
                   >
                     <FaArrowRight />

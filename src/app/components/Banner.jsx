@@ -6,21 +6,21 @@ import { motion, AnimatePresence } from "framer-motion";
 const slides = [
   {
     id: 1,
-    title: "Plant Trees, Grow Hope",
-    desc: "Join hands to make our planet greener and healthier.",
-    img: "https://i.ibb.co.com/cXpmsXKn/cloth3.jpg",
+    title: "Style Delivered, Shop Easy",
+    desc: "Discover trendy clothes at your fingertips.",
+    img: "https://i.ibb.co.com/gLfHhynL/cloth4.jpg",
   },
   {
     id: 2,
-    title: "Clean Streets, Bright Future",
-    desc: "Small actions today create a cleaner tomorrow.",
-    img: "https://i.ibb.co.com/PvMDBJkc/cloth2.jpg",
+    title: "Fashion Made For You",
+    desc: "Easy shopping, stylish outfits every day.",
+    img: "https://i.ibb.co.com/9HM49Wz5/cloth5.jpg",
   },
   {
     id: 3,
-    title: "Protect Nature, Preserve Life",
-    desc: "Together, we can build a sustainable world.",
-    img: "https://i.ibb.co.com/27SPL9yW/cloth1.jpg",
+    title: "Trendy Clothes, Easy Shopping",
+    desc: "Fashion made simple, just for you.",
+    img: "https://i.ibb.co.com/WvV1nrbz/cloth6.jpg",
   },
 ];
 
@@ -65,8 +65,8 @@ export default  function Banner() {
             <p className="text-sm md:text-lg mb-6 opacity-90 pr-4">
               {current.desc}
             </p>
-            <button className="bg-[#009fff] text-white px-4 py-1 rounded-lg text-sm md:text-lg hover:bg-[#007dff] cursor-pointer">
-              Join Now
+            <button className="bg-pink-500 text-white px-4 py-1 rounded-lg text-sm md:text-lg  cursor-pointer">
+              Buy Now
             </button>
           </motion.div>
         </AnimatePresence>
