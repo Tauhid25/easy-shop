@@ -114,10 +114,10 @@ export default function Navbar() {
             >
               <div className="w-10 rounded-full">
                 <Image
-                  src={session?.user?.image || "/avatar.png"}
+                  src={session?.user?.image || "/assets/avatar.jpg"}
                   width={40}
                   height={40}
-                  alt="user-avatar"
+                  alt="user avatar"
                 />
               </div>
             </div>

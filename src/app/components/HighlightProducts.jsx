@@ -4,7 +4,7 @@ import Link from "next/link";
 import React from "react";
 import { FaArrowRight } from "react-icons/fa6";
 export default async function HighlightProducts() {
-  // const res = await fetch("/services.json");
+  
   const productCollection = dbConnect(collectionNamesObj.productCollection);
   const products = await productCollection.find({}).toArray();
   return (
